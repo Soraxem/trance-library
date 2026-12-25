@@ -33,9 +33,21 @@ void Trance_::begin(int channels, callback_type callback, int reset_button) {
 }
 
 void Trance_::handle() {
-  TranceNetwork.handle();
-  TranceConf.handle();
-  TranceComm.handle();
+  if (!paused) {
+    TranceNetwork.handle();
+    TranceConf.handle();
+    TranceComm.handle();
+  }
+}
+
+void Trance_::pause() {
+  TranceNetwork.pause();
+  paused = true;
+}
+
+void Trance_::resume() {
+  TranceNetwork.resume();
+  paused = false;
 }
 
 

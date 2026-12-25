@@ -16,10 +16,14 @@ typedef void (*callback_type)(uint8_t[]);
 
 class Trance_
 {
+  bool paused = false;
+
   public:
     Trance_() {};
     void begin(int channels, callback_type callback, int reset_button);
     void handle();
+    void pause();
+    void resume();
 };
 
 extern Trance_ Trance;

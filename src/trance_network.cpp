@@ -49,13 +49,14 @@ Section NetworkSection("Network", network_settings_callback, 1, networkSettings)
 
 // Open a AP when wifi connection is interrupted.
 void wifi_fail(arduino_event_id_t wifi_event, WiFiEventInfo_t wifi_info) {
-  DEBUG_PRINTLN("TRANCE NETWORK: Not able to connect, switching to AP STA mode");
-  WiFi.disconnect(true);
+    DEBUG_PRINTLN("TRANCE NETWORK: Not able to connect, switching to AP STA mode");
+    WiFi.disconnect(true);
   
-  WiFi.mode(WIFI_AP_STA);
-  WiFi.softAP("trance-config");
-  delay(2000);
-  WiFi.begin(wifiSettings[0].value, wifiSettings[1].value);
+    WiFi.mode(WIFI_AP_STA);
+    WiFi.softAP("trance-config");
+    //delay(2000);
+    //WiFi.begin(wifiSettings[0].value, wifiSettings[1].value);
+  
 }
 
 // Close AP when connection is successfull
@@ -80,7 +81,14 @@ void Network_::begin() {
   TranceConf.register_section(&NetworkSection);
 
   WiFi.onEvent(wifi_connected, ARDUINO_EVENT_WIFI_STA_CONNECTED);
-  WiFi.onEvent(wifi_fail, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+  WiFi.onEvent(
+    [this](arduino_event_id_t event, WiFiEventInfo_t info) {
+      if (!paused) {
+        wifi_fail(event, info);
+      }
+    },
+    ARDUINO_EVENT_WIFI_STA_DISCONNECTED
+  );
   WiFi.onEvent(ap_start, ARDUINO_EVENT_WIFI_AP_START);
 
   WiFi.mode(WIFI_STA);
@@ -94,6 +102,16 @@ void Network_::handle() {
   //  WiFi.begin("SSID", "PASSWORD");
   //}
   dnsServer.processNextRequest();
+}
+
+void Network_::pause() {
+  paused = true;
+  WiFi.disconnect(true);
+}
+
+void Network_::resume() {
+  paused = false;
+  WiFi.begin(wifiSettings[0].value, wifiSettings[1].value);
 }
 
 Network_ TranceNetwork;

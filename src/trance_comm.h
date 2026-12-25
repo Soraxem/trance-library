@@ -3,8 +3,6 @@
 
 #include <Trance.h>
 
-#include <ESPAsyncE131.h>
-
 #include <ArtnetWiFi.h>
 
 class TranceComm_ {
