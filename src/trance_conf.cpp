@@ -67,8 +67,14 @@ void Configuration_::handle(){
 
                         for (int i = 0; i < 32; i++) {
                             if (_sections[i] != nullptr) {
-                                client.print("<h2>" + String(_sections[i]->name) + "</h2>");
-                                client.print("<form action=\"" +  String(_sections[i]->name) + "\">");
+                                client.print("<h2>");
+                                client.print(_sections[i]->name);
+                                client.print("</h2>");
+
+                                client.print("<form action=\"");
+                                client.print(_sections[i]->name);
+                                client.print("\">");
+
                                 for (int j = 0; j < _sections[i]->settings_count; j++) {
                                     client.print("<label>" + String(_sections[i]->settings[j].name) + "</label><br>");
                                     if (_sections[i]->settings[j].type == SettingType::STRING) {
